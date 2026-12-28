@@ -17,6 +17,7 @@ import {
   deleteCloudinaryAsset,
   getCloudinaryUploadSignature,
 } from "../../../lib/cloudinary";
+import { getCloudinaryVideoPosterUrl, getOptimizedImageUrl } from "../../../lib/mediaOptimize";
 import defaultGlossixMedia from "../../recent-projects/glossix_media.json";
 import {
   FiArrowDown,
@@ -744,17 +745,19 @@ export default function AdminGlossixGalleryPage() {
                       {isVideo ? (
                         <video
                           src={item.url}
+                          poster={getCloudinaryVideoPosterUrl(item.url, 480) || undefined}
                           controls
                           muted={!item.hasAudio}
                           playsInline
-                          preload="metadata"
+                          preload="none"
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
                         />
                       ) : (
                         <img
-                          src={item.url}
+                          src={getOptimizedImageUrl(item.url, 480)}
                           alt={displayName}
                           loading="lazy"
+                          decoding="async"
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
                         />
                       )}

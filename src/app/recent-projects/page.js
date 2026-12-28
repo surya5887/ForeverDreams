@@ -9,6 +9,8 @@ import { FaTag, FaPlayCircle } from 'react-icons/fa';
 import { useQuoteContext } from '@/context/QuoteContext';
 import styles from './page.module.css';
 import fallbackGlossixMedia from './glossix_media.json';
+import GlossixVideoThumb from '../../components/GlossixVideoThumb';
+import { getOptimizedImageUrl } from '../../lib/mediaOptimize';
 
 const FILTERS = ['Glossix Gallery', 'Residential', 'Commercial'];
 
@@ -165,11 +167,22 @@ export default function RecentProjectsPage() {
                     }}
                   >
                     {media.type === 'video' ? (
-                      <>
-                        <video src={media.url} className={styles.glossixThumb} muted playsInline autoPlay loop />
-                      </>
+                      <GlossixVideoThumb
+                        url={media.url}
+                        title={media.title}
+                        hasAudio={Boolean(media.hasAudio)}
+                        eager={i < 6}
+                        thumbClassName={styles.glossixThumb}
+                        playBtnClassName={styles.glossixPlayBtn}
+                      />
                     ) : (
-                      <img src={media.url} alt={media.title || "Glossix Gallery"} className={styles.glossixThumb} />
+                      <img
+                        src={getOptimizedImageUrl(media.url, 640)}
+                        alt={media.title || "Glossix Gallery"}
+                        loading={i < 6 ? "eager" : "lazy"}
+                        decoding="async"
+                        className={styles.glossixThumb}
+                      />
                     )}
                   </div>
                 ))}
@@ -286,6 +299,7 @@ export default function RecentProjectsPage() {
                   key={selectedMedia.url}
                   src={selectedMedia.url} 
                   autoPlay 
+                  preload="auto"
                   muted={!selectedMedia.hasAudio || isModalMuted}
                   controls={Boolean(selectedMedia.hasAudio)}
                   loop
@@ -345,7 +359,7 @@ export default function RecentProjectsPage() {
               </div>
             ) : (
               <img 
-                src={selectedMedia.url} 
+                src={getOptimizedImageUrl(selectedMedia.url, 1600)} 
                 alt={selectedMedia.title || "Glossix Fullscreen"} 
                 style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 10px 40px rgba(185, 142, 70, 0.3)' }} 
               />
