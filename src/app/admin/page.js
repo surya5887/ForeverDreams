@@ -20,7 +20,8 @@ export default function AdminDashboard() {
           <li><strong>Settings:</strong> Update your contact details, social media links, and WhatsApp number.</li>
           <li><strong>Categories:</strong> Add or remove categories for your Design Gallery.</li>
           <li><strong>Gallery Cards:</strong> Upload new design projects with multiple images and detailed text.</li>
-          <li><strong>Recent Projects:</strong> Manage the 4 highlight projects on your homepage.</li>
+          <li><strong>Recent Projects:</strong> Manage the 4 highlight projects on your homepage and Residential/Commercial tabs.</li>
+          <li><strong>Glossix Gallery:</strong> View, add, edit, reorder, or delete photos and videos shown in the Recent Projects &quot;Glossix Gallery&quot; tab.</li>
         </ul>
       </div>
     </div>

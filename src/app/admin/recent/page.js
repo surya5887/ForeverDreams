@@ -159,8 +159,15 @@ export default function RecentProjectsPage() {
 
   return (
     <div>
-      <div className={styles.pageHeader}>
+      <div className={styles.pageHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <h1 className={styles.pageTitle}>Manage Portfolio Projects</h1>
+        <a
+          href="/admin/glossix-gallery"
+          className={styles.btnSecondary}
+          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.65rem 1.15rem', borderRadius: '8px', fontWeight: 600 }}
+        >
+          Manage Glossix Gallery (Photos &amp; Videos) →
+        </a>
       </div>
 
       <div className={styles.twoColGrid}>

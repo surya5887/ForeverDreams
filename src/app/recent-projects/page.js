@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { db } from '../../lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
-import { FiChevronRight, FiMapPin, FiArrowRight, FiX, FiChevronLeft } from 'react-icons/fi';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { FiChevronRight, FiMapPin, FiArrowRight, FiX, FiChevronLeft, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { FaTag, FaPlayCircle } from 'react-icons/fa';
 import { useQuoteContext } from '@/context/QuoteContext';
 import styles from './page.module.css';
-import glossixMedia from './glossix_media.json';
+import fallbackGlossixMedia from './glossix_media.json';
 
 const FILTERS = ['Glossix Gallery', 'Residential', 'Commercial'];
 
@@ -20,9 +20,11 @@ export default function RecentProjectsPage() {
   const [sliderIndex, setSliderIndex] = useState(0);
   
   // For Glossix Gallery specifically
+  const [glossixMedia, setGlossixMedia] = useState(fallbackGlossixMedia);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [isVideoLoading, setIsVideoLoading] = useState(true);
+  const [isModalMuted, setIsModalMuted] = useState(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -37,11 +39,16 @@ export default function RecentProjectsPage() {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const snap = await getDocs(collection(db, 'recentProjects'));
+        const [snap, gallerySnap, metaSnap] = await Promise.all([
+          getDocs(collection(db, 'recentProjects')),
+          getDocs(collection(db, 'glossixGallery')),
+          getDoc(doc(db, 'settings', 'glossixGalleryMeta')),
+        ]);
+
         const fetched = [];
-        snap.forEach(doc => {
-          const data = doc.data();
-          fetched.push({ id: doc.id, ...data, image: data.imageUrl || data.image });
+        snap.forEach(docSnap => {
+          const data = docSnap.data();
+          fetched.push({ id: docSnap.id, ...data, image: data.imageUrl || data.image });
         });
         
         if (fetched.length === 0) {
@@ -51,6 +58,14 @@ export default function RecentProjectsPage() {
             ...p,
             images: p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : [])
           })));
+        }
+
+        const fetchedGallery = gallerySnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.order) ?? 999999) - (Number(b.order) ?? 999999));
+
+        if (metaSnap.exists() || fetchedGallery.length > 0) {
+          setGlossixMedia(fetchedGallery);
         }
       } catch (error) {
         console.error("Error fetching projects:", error);
@@ -82,16 +97,20 @@ export default function RecentProjectsPage() {
   const nextMedia = (e) => {
     e?.stopPropagation();
     const newIndex = mediaIndex === glossixMedia.length - 1 ? 0 : mediaIndex + 1;
+    const item = glossixMedia[newIndex];
     setMediaIndex(newIndex);
-    setSelectedMedia(glossixMedia[newIndex]);
+    setSelectedMedia(item);
+    setIsModalMuted(!item?.hasAudio);
     setIsVideoLoading(true);
   };
 
   const prevMedia = (e) => {
     e?.stopPropagation();
     const newIndex = mediaIndex === 0 ? glossixMedia.length - 1 : mediaIndex - 1;
+    const item = glossixMedia[newIndex];
     setMediaIndex(newIndex);
-    setSelectedMedia(glossixMedia[newIndex]);
+    setSelectedMedia(item);
+    setIsModalMuted(!item?.hasAudio);
     setIsVideoLoading(true);
   };
 
@@ -135,13 +154,22 @@ export default function RecentProjectsPage() {
           {activeFilter === 'Glossix Gallery' ? (
              <div className={styles.glossixMediaGrid}>
                 {glossixMedia.map((media, i) => (
-                  <div key={i} className={styles.glossixMediaItem} onClick={() => { setMediaIndex(i); setSelectedMedia(media); }}>
+                  <div
+                    key={media.id || media.url || i}
+                    className={styles.glossixMediaItem}
+                    onClick={() => {
+                      setMediaIndex(i);
+                      setSelectedMedia(media);
+                      setIsModalMuted(!media?.hasAudio);
+                      setIsVideoLoading(media?.type === 'video');
+                    }}
+                  >
                     {media.type === 'video' ? (
                       <>
                         <video src={media.url} className={styles.glossixThumb} muted playsInline autoPlay loop />
                       </>
                     ) : (
-                      <img src={media.url} alt="Glossix Gallery" className={styles.glossixThumb} />
+                      <img src={media.url} alt={media.title || "Glossix Gallery"} className={styles.glossixThumb} />
                     )}
                   </div>
                 ))}
@@ -252,26 +280,73 @@ export default function RecentProjectsPage() {
             </button>
 
             {selectedMedia.type === 'video' ? (
-              <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', maxHeight: '100%', maxWidth: '100%' }}>
+              <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', maxHeight: '100%', maxWidth: '100%' }}>
                 {isVideoLoading && <div className={styles.videoSpinner}></div>}
                 <video 
+                  key={selectedMedia.url}
                   src={selectedMedia.url} 
                   autoPlay 
-                  muted
+                  muted={!selectedMedia.hasAudio || isModalMuted}
+                  controls={Boolean(selectedMedia.hasAudio)}
                   loop
                   playsInline
                   onWaiting={() => setIsVideoLoading(true)}
                   onPlaying={() => setIsVideoLoading(false)}
                   onCanPlay={() => setIsVideoLoading(false)}
+                  onLoadedData={(e) => {
+                    const vid = e.currentTarget;
+                    if (vid.paused) {
+                      vid.play().catch(() => {
+                        vid.muted = true;
+                        setIsModalMuted(true);
+                        vid.play().catch(() => {});
+                      });
+                    }
+                  }}
                   onContextMenu={(e) => e.preventDefault()}
-                  onClick={(e) => { e.stopPropagation(); e.target.paused ? e.target.play() : e.target.pause(); }}
-                  style={{ maxHeight: '100%', maxWidth: '100%', outline: 'none', borderRadius: '8px', boxShadow: '0 10px 40px rgba(185, 142, 70, 0.3)', cursor: 'pointer' }} 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!selectedMedia.hasAudio) {
+                      e.target.paused ? e.target.play() : e.target.pause();
+                    }
+                  }}
+                  style={{ maxHeight: '78vh', maxWidth: '100%', outline: 'none', borderRadius: '8px', boxShadow: '0 10px 40px rgba(185, 142, 70, 0.3)', cursor: 'pointer' }} 
                 />
+                {selectedMedia.hasAudio && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsModalMuted((prev) => !prev);
+                    }}
+                    title={isModalMuted ? 'Unmute Music' : 'Mute'}
+                    style={{
+                      position: 'absolute',
+                      top: '14px',
+                      right: '14px',
+                      background: 'rgba(13, 24, 37, 0.85)',
+                      color: '#f3d082',
+                      border: '1px solid #d4af37',
+                      borderRadius: '999px',
+                      padding: '8px 14px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      zIndex: 12,
+                    }}
+                  >
+                    {isModalMuted ? <FiVolumeX size={16} /> : <FiVolume2 size={16} />}
+                    {isModalMuted ? 'Tap for Sound' : 'Sound On'}
+                  </button>
+                )}
               </div>
             ) : (
               <img 
                 src={selectedMedia.url} 
-                alt="Glossix Fullscreen" 
+                alt={selectedMedia.title || "Glossix Fullscreen"} 
                 style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 10px 40px rgba(185, 142, 70, 0.3)' }} 
               />
             )}
@@ -284,8 +359,8 @@ export default function RecentProjectsPage() {
             </button>
           </div>
           
-          <div style={{ color: '#b98e46', marginTop: '20px', fontSize: '1.2rem', fontWeight: 'bold' }}>
-             Glossix Gallery - {mediaIndex + 1} / {glossixMedia.length}
+          <div style={{ color: '#b98e46', marginTop: '20px', fontSize: '1.2rem', fontWeight: 'bold', textAlign: 'center' }}>
+             {selectedMedia.title ? `${selectedMedia.title} — ` : ''}Glossix Gallery - {mediaIndex + 1} / {glossixMedia.length}
           </div>
         </div>
       )}
