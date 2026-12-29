@@ -4,9 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   metadataBase: new URL('https://www.glossixdesign.in'),
-  alternates: {
-    canonical: '/',
-  },
   title: 'Best Interior Designer in Noida, Delhi NCR, Gurugram & UP West | Glossix Design',
   description: 'Glossix Design is the best interior designer & decorator in Noida, Delhi NCR, Greater Noida, Gurugram, Ghaziabad, Faridabad, Meerut, Agra, Aligarh, Mathura & UP West. We offer luxury 2BHK/3BHK/4BHK home interiors, turnkey office designs, modular kitchens, and 3D architectural visualization. Book a free consultation today!',
   keywords: [
@@ -29,7 +26,6 @@ export const metadata = {
   robots: {
     index: true,
     follow: true,
-    nocache: true,
     googleBot: {
       index: true,
       follow: true,
@@ -175,7 +171,11 @@ export default function RootLayout({ children }) {
         "itemListElement": [
           { "@type": "SiteNavigationElement", "position": 1, "name": "Design Gallery", "url": "https://www.glossixdesign.in/design-gallery" },
           { "@type": "SiteNavigationElement", "position": 2, "name": "Recent Projects", "url": "https://www.glossixdesign.in/recent-projects" },
-          { "@type": "SiteNavigationElement", "position": 3, "name": "About Us", "url": "https://www.glossixdesign.in/about-us" }
+          { "@type": "SiteNavigationElement", "position": 3, "name": "Residential Interior", "url": "https://www.glossixdesign.in/services/residential" },
+          { "@type": "SiteNavigationElement", "position": 4, "name": "Modular Kitchen", "url": "https://www.glossixdesign.in/services/kitchen" },
+          { "@type": "SiteNavigationElement", "position": 5, "name": "Interior Cost Guide", "url": "https://www.glossixdesign.in/interior-design-cost-in-noida" },
+          { "@type": "SiteNavigationElement", "position": 6, "name": "Interior Designer Noida", "url": "https://www.glossixdesign.in/interior-designer-in-noida" },
+          { "@type": "SiteNavigationElement", "position": 7, "name": "About Us", "url": "https://www.glossixdesign.in/about-us" }
         ]
       }
     ]

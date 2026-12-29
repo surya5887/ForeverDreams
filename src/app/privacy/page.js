@@ -4,7 +4,8 @@ import LegalContactInfo from '../../components/LegalContactInfo/LegalContactInfo
 
 export const metadata = {
   title: 'Privacy Policy | Glossix Design',
-  description: 'Privacy Policy of Glossix Design.',
+  description: 'Privacy Policy for Glossix Design Private Limited interior design consultation and project services in Noida, Greater Noida & Delhi NCR.',
+  alternates: { canonical: 'https://www.glossixdesign.in/privacy' },
 };
 
 export default function PrivacyPolicy() {

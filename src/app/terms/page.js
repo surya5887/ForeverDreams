@@ -2,8 +2,9 @@ import styles from '../legal.module.css';
 import LegalContactInfo from '../../components/LegalContactInfo/LegalContactInfo';
 
 export const metadata = {
-  title: 'Terms of Service | Glossix Design',
-  description: 'Terms and Conditions of Glossix Design.',
+  title: 'Terms & Conditions | Glossix Design',
+  description: 'Terms and Conditions of service for Glossix Design Private Limited turnkey interior contracting and design consultations.',
+  alternates: { canonical: 'https://www.glossixdesign.in/terms' },
 };
 
 export default function TermsOfService() {
@@ -69,7 +70,7 @@ export default function TermsOfService() {
           <h2>7. Governing Law</h2>
           <p>
             These Terms shall be governed by and defined following the laws of India. Glossix Design and yourself irrevocably consent that the courts of 
-            Meerut, Uttar Pradesh, India shall have exclusive jurisdiction to resolve any dispute which may arise in connection with these terms.
+            Gautam Budh Nagar (Greater Noida), Uttar Pradesh, India shall have exclusive jurisdiction to resolve any dispute which may arise in connection with these terms.
           </p>
 
           <h2>8. Contact Us</h2>

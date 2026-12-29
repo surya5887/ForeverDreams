@@ -28,7 +28,7 @@ export default function WhatsAppWidget() {
   }, []);
 
   // Default fallback if not set in DB
-  const waNumber = whatsappNumber || '911234567890';
+  const waNumber = whatsappNumber || '919540005981';
   const defaultMessage = 'Hello Glossix Design, I am interested in your interior design services.';
 
   return (

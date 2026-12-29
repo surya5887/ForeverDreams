@@ -41,11 +41,11 @@ export default function Footer() {
             Designing beautiful spaces that reflect your style and personality.
           </p>
           <div className={styles.socialLinks}>
-            <a href={siteSettings?.facebook || "#"} target="_blank" rel="noreferrer"><FaFacebookF/></a>
-            <a href="https://www.instagram.com/glossixdesignpvtltd" target="_blank" rel="noreferrer"><FaInstagram/></a>
-            <a href="https://pin.it/150kBVljT" target="_blank" rel="noreferrer"><FaPinterestP/></a>
-            <a href="https://youtube.com/@happypradhan2996" target="_blank" rel="noreferrer"><FaYoutube/></a>
-            <a href={siteSettings?.twitter || "#"} target="_blank" rel="noreferrer"><FaXTwitter/></a>
+            <a href={siteSettings?.facebook || "https://www.facebook.com/glossixdesign"} target="_blank" rel="noreferrer" aria-label="Glossix Design Facebook"><FaFacebookF/></a>
+            <a href="https://www.instagram.com/glossixdesignpvtltd" target="_blank" rel="noreferrer" aria-label="Glossix Design Instagram"><FaInstagram/></a>
+            <a href="https://pin.it/150kBVljT" target="_blank" rel="noreferrer" aria-label="Glossix Design Pinterest"><FaPinterestP/></a>
+            <a href="https://youtube.com/@happypradhan2996" target="_blank" rel="noreferrer" aria-label="Glossix Design YouTube"><FaYoutube/></a>
+            <a href={siteSettings?.twitter || "https://twitter.com/glossixdesign"} target="_blank" rel="noreferrer" aria-label="Glossix Design X"><FaXTwitter/></a>
           </div>
         </div>
 
@@ -54,20 +54,22 @@ export default function Footer() {
           <ul className={styles.footerList}>
             <li><Link href="/">Home</Link></li>
             <li><Link href="/about-us">About Us</Link></li>
-            <li><Link href="/design-gallery">Portfolio</Link></li>
-            <li><Link href="/about-us#contact-form">Contact Us</Link></li>
+            <li><Link href="/design-gallery">Design Gallery</Link></li>
+            <li><Link href="/recent-projects">Recent Projects &amp; Videos</Link></li>
+            <li><Link href="/interior-design-cost-in-noida">2BHK / 3BHK Cost Guide</Link></li>
+            <li><Link href="/modular-kitchen-price-noida">Kitchen Price Guide</Link></li>
           </ul>
         </div>
 
         <div className={styles.footerCol}>
           <h4 className={styles.footerTitle}>Our Services</h4>
           <ul className={styles.footerList}>
-            <li><Link href="/recent-projects?category=Residential">Residential Interior</Link></li>
-            <li><Link href="/recent-projects?category=Commercial">Commercial Interior</Link></li>
-            <li><Link href="/design-gallery?category=modular-kitchen">Modular Kitchen</Link></li>
-            <li><Link href="/#curated-gallery">Furniture & Decor</Link></li>
-            <li><Link href="/#recent-work">Turnkey Projects</Link></li>
-            <li><Link href="/#shop-the-look">3D Design & Visual</Link></li>
+            <li><Link href="/services/residential">Residential Interior</Link></li>
+            <li><Link href="/services/commercial">Commercial Interior</Link></li>
+            <li><Link href="/services/kitchen">Modular Kitchen</Link></li>
+            <li><Link href="/services/furniture">Furniture &amp; Decor</Link></li>
+            <li><Link href="/services/turnkey">Turnkey Projects</Link></li>
+            <li><Link href="/services/3d-design">3D Design &amp; Visual</Link></li>
           </ul>
         </div>
 
@@ -178,8 +180,14 @@ export default function Footer() {
       <div className={styles.footerBottom} style={{ flexWrap: 'wrap' }}>
         <div style={{ width: '100%', textAlign: 'center', marginBottom: '1.5rem', marginTop: '1rem', padding: '15px 0', borderTop: '1px solid rgba(185, 142, 70, 0.2)', borderBottom: '1px solid rgba(185, 142, 70, 0.2)' }}>
           <p style={{ color: '#b98e46', fontSize: '0.9rem', fontWeight: '600', marginBottom: '8px', letterSpacing: '1px', textTransform: 'uppercase' }}>Top Rated Interior Designer Serving</p>
-          <p style={{ color: '#a0aec0', fontSize: '0.8rem', lineHeight: '1.8', maxWidth: '900px', margin: '0 auto' }}>
-            Noida <span style={{color:'#b98e46'}}>|</span> Greater Noida <span style={{color:'#b98e46'}}>|</span> Noida Extension <span style={{color:'#b98e46'}}>|</span> Delhi NCR <span style={{color:'#b98e46'}}>|</span> New Delhi <span style={{color:'#b98e46'}}>|</span> Gurugram <span style={{color:'#b98e46'}}>|</span> Ghaziabad <span style={{color:'#b98e46'}}>|</span> Faridabad <span style={{color:'#b98e46'}}>|</span> Meerut <span style={{color:'#b98e46'}}>|</span> Hapur <span style={{color:'#b98e46'}}>|</span> Bulandshahr <span style={{color:'#b98e46'}}>|</span> Aligarh <span style={{color:'#b98e46'}}>|</span> Mathura <span style={{color:'#b98e46'}}>|</span> Agra <span style={{color:'#b98e46'}}>|</span> Muzaffarnagar <span style={{color:'#b98e46'}}>|</span> Saharanpur <span style={{color:'#b98e46'}}>|</span> Roorkee <span style={{color:'#b98e46'}}>|</span> Dehradun <span style={{color:'#b98e46'}}>|</span> Western UP
+          <p style={{ color: '#a0aec0', fontSize: '0.8rem', lineHeight: '1.8', maxWidth: '950px', margin: '0 auto' }}>
+            <Link href="/interior-designer-in-noida" style={{ color: '#cbd5e1' }}>Noida</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            <Link href="/interior-designer-in-greater-noida" style={{ color: '#cbd5e1' }}>Greater Noida</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            <Link href="/interior-designer-in-noida-extension" style={{ color: '#cbd5e1' }}>Noida Extension</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            <Link href="/interior-designer-in-delhi-ncr" style={{ color: '#cbd5e1' }}>Delhi NCR</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            <Link href="/interior-designer-in-gurugram" style={{ color: '#cbd5e1' }}>Gurugram</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            <Link href="/interior-designer-in-ghaziabad" style={{ color: '#cbd5e1' }}>Ghaziabad</Link> <span style={{color:'#b98e46'}}>|</span>{' '}
+            Faridabad <span style={{color:'#b98e46'}}>|</span> Meerut <span style={{color:'#b98e46'}}>|</span> Hapur <span style={{color:'#b98e46'}}>|</span> Bulandshahr <span style={{color:'#b98e46'}}>|</span> Aligarh <span style={{color:'#b98e46'}}>|</span> Mathura <span style={{color:'#b98e46'}}>|</span> Agra <span style={{color:'#b98e46'}}>|</span> Muzaffarnagar <span style={{color:'#b98e46'}}>|</span> Saharanpur <span style={{color:'#b98e46'}}>|</span> Roorkee <span style={{color:'#b98e46'}}>|</span> Dehradun <span style={{color:'#b98e46'}}>|</span> Western UP
           </p>
         </div>
         <p>&copy; {new Date().getFullYear()} {siteSettings?.siteName || 'Glossix Design'}. All Rights Reserved.</p>

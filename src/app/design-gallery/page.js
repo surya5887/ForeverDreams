@@ -9,8 +9,22 @@ import { collection, getDocs } from 'firebase/firestore';
 import { useQuoteContext } from '@/context/QuoteContext';
 import styles from './page.module.css';
 
-function GalleryContent() {
+function SearchParamsSync({ categories, onSelectCategory }) {
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (categories.length > 1) {
+      const cat = searchParams.get('category');
+      if (cat && categories.find((c) => c.slug === cat)) {
+        onSelectCategory(cat);
+      }
+    }
+  }, [searchParams, categories, onSelectCategory]);
+
+  return null;
+}
+
+function GalleryContent() {
   const [activeCategorySlug, setActiveCategorySlug] = useState('all');
   const { openQuote } = useQuoteContext();
 
@@ -62,15 +76,6 @@ function GalleryContent() {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    if (categories.length > 1) {
-      const cat = searchParams.get('category');
-      if (cat && categories.find(c => c.slug === cat)) {
-        setActiveCategorySlug(cat);
-      }
-    }
-  }, [searchParams, categories]);
-
   const handleCategoryClick = (catSlug) => {
     setActiveCategorySlug(catSlug);
     window.history.pushState(null, '', catSlug === 'all' ? '/design-gallery' : `/design-gallery?category=${catSlug}`);
@@ -86,6 +91,9 @@ function GalleryContent() {
 
   return (
     <div className={styles.page}>
+      <Suspense fallback={null}>
+        <SearchParamsSync categories={categories} onSelectCategory={setActiveCategorySlug} />
+      </Suspense>
       <section className={styles.pageHeader}>
         <div className={styles.container}>
           <h1 className={styles.pageTitle}>Home Interior Designs</h1>
@@ -164,9 +172,5 @@ function GalleryContent() {
 }
 
 export default function DesignGalleryPage() {
-  return (
-    <Suspense fallback={<div style={{ padding: '5rem', textAlign: 'center' }}>Loading Gallery...</div>}>
-      <GalleryContent />
-    </Suspense>
-  );
+  return <GalleryContent />;
 }

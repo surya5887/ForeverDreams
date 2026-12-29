@@ -53,7 +53,7 @@ export default function AboutUsPage() {
     e.preventDefault();
     
     const { name, email, phone, subject, message } = formData;
-    const adminWhatsApp = siteSettings?.whatsapp ? siteSettings.whatsapp.replace(/[^0-9]/g, '') : '911234567890';
+    const adminWhatsApp = siteSettings?.whatsapp ? siteSettings.whatsapp.replace(/[^0-9]/g, '') : '919540005981';
     
     const text = `Hello Glossix Design, I have an inquiry:
 
@@ -74,16 +74,16 @@ ${message}`;
   };
 
   const contactInfo = [
-    { icon: FaMapMarkerAlt, label: 'Address', value: siteSettings?.address || '123 Design Avenue, Meerut, Uttar Pradesh, India 250001' },
-    { icon: FaPhone, label: 'Phone', value: siteSettings?.phone || '+91 12345 67890', href: siteSettings?.phone ? `tel:${siteSettings.phone.replace(/[^0-9+]/g, '')}` : 'tel:+911234567890' },
-    { icon: FaWhatsapp, label: 'WhatsApp', value: siteSettings?.whatsapp || '+91 12345 67890', href: siteSettings?.whatsapp ? `https://wa.me/${siteSettings.whatsapp.replace(/[^0-9]/g, '')}` : 'https://wa.me/911234567890' },
-    { icon: FaEnvelope, label: 'Email', value: siteSettings?.email || 'info@foreverdreamshome.com', href: siteSettings?.email ? `mailto:${siteSettings.email}` : 'mailto:info@foreverdreamshome.com' },
-    { icon: FaClock, label: 'Working Hours', value: siteSettings?.workingHours || 'Mon - Sat: 10:00 AM - 7:00 PM' },
+    { icon: FaMapMarkerAlt, label: 'Address', value: 'Village-Jalpura, Nearby SD International School, Greater Noida, Gautam Budh Nagar, UP 201318' },
+    { icon: FaPhone, label: 'Phone', value: siteSettings?.phone || '+91 9540005981', href: siteSettings?.phone ? `tel:${siteSettings.phone.replace(/[^0-9+]/g, '')}` : 'tel:+919540005981' },
+    { icon: FaWhatsapp, label: 'WhatsApp', value: siteSettings?.whatsapp || '+91 9540005981', href: siteSettings?.whatsapp ? `https://wa.me/${siteSettings.whatsapp.replace(/[^0-9]/g, '')}` : 'https://wa.me/919540005981' },
+    { icon: FaEnvelope, label: 'Email', value: 'Glossixdesign981@gmail.com', href: 'mailto:Glossixdesign981@gmail.com' },
+    { icon: FaClock, label: 'Working Hours', value: siteSettings?.workingHours || 'Mon - Sun: 9:00 AM - 8:00 PM' },
   ];
 
-  // Default coordinates if not set in db
-  const mapLat = siteSettings?.mapLat || 28.98;
-  const mapLng = siteSettings?.mapLng || 77.68;
+  // Default Greater Noida / Noida coordinates if not set in db
+  const mapLat = siteSettings?.mapLat || 28.5706333;
+  const mapLng = siteSettings?.mapLng || 77.3272147;
   const mapEmbedUrl = `https://maps.google.com/maps?q=${mapLat},${mapLng}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
   return (
@@ -280,23 +280,23 @@ ${message}`;
       <section className={styles.socialSection}>
         <div className={styles.container}>
           <div className={styles.socialGrid}>
-            <a href={siteSettings?.facebook || "#"} className={styles.socialCard} style={{ '--social-color': '#1877F2' }} target="_blank" rel="noreferrer">
+            <a href={siteSettings?.facebook || "https://www.facebook.com/glossixdesign"} className={styles.socialCard} style={{ '--social-color': '#1877F2' }} target="_blank" rel="noreferrer">
               <div className={styles.socialIcon}><FaFacebookF /></div>
               <span>Facebook</span>
             </a>
-            <a href={siteSettings?.instagram || "#"} className={styles.socialCard} style={{ '--social-color': '#E4405F' }} target="_blank" rel="noreferrer">
+            <a href={siteSettings?.instagram || "https://www.instagram.com/glossixdesignpvtltd"} className={styles.socialCard} style={{ '--social-color': '#E4405F' }} target="_blank" rel="noreferrer">
               <div className={styles.socialIcon}><FaInstagram /></div>
               <span>Instagram</span>
             </a>
-            <a href={siteSettings?.pinterest || "#"} className={styles.socialCard} style={{ '--social-color': '#BD081C' }} target="_blank" rel="noreferrer">
+            <a href={siteSettings?.pinterest || "https://pin.it/150kBVljT"} className={styles.socialCard} style={{ '--social-color': '#BD081C' }} target="_blank" rel="noreferrer">
               <div className={styles.socialIcon}><FaPinterestP /></div>
               <span>Pinterest</span>
             </a>
-            <a href={siteSettings?.youtube || "#"} className={styles.socialCard} style={{ '--social-color': '#FF0000' }} target="_blank" rel="noreferrer">
+            <a href={siteSettings?.youtube || "https://youtube.com/@happypradhan2996"} className={styles.socialCard} style={{ '--social-color': '#FF0000' }} target="_blank" rel="noreferrer">
               <div className={styles.socialIcon}><FaYoutube /></div>
               <span>YouTube</span>
             </a>
-            <a href={siteSettings?.twitter || "#"} className={styles.socialCard} style={{ '--social-color': '#000000' }} target="_blank" rel="noreferrer">
+            <a href={siteSettings?.twitter || "https://twitter.com/glossixdesign"} className={styles.socialCard} style={{ '--social-color': '#000000' }} target="_blank" rel="noreferrer">
               <div className={styles.socialIcon}><FaXTwitter /></div>
               <span>X</span>
             </a>

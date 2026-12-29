@@ -13,10 +13,10 @@ import styles from './QuotePopup.module.css';
 const residentialTypes = ['1 BHK', '2 BHK', '3 BHK', '4+ BHK', 'Villa'];
 const commercialTypes = ['Office Space', 'Retail Shop', 'Restaurant/Cafe', 'Clinic', 'Others'];
 const locations = [
-  'Bangalore', 'Hyderabad', 'Chennai', 'Mumbai', 'Navi Mumbai', 'Thane', 'Pune',
-  'New Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad', 'Vizag', 'Kolkata',
-  'Howrah', 'Ahmedabad', 'Gandhinagar', 'Kalol', 'Dehgam', 'Mansa', 'GIFT City',
-  'Surat', 'Bhubaneswar', 'Cuttack', 'Others'
+  'Noida', 'Greater Noida', 'Noida Extension', 'Ghaziabad', 'New Delhi',
+  'Gurugram', 'Faridabad', 'Meerut', 'Hapur', 'Bulandshahr', 'Aligarh',
+  'Agra', 'Mathura', 'Muzaffarnagar', 'Saharanpur', 'Roorkee', 'Dehradun',
+  'Others'
 ];
 
 export default function QuotePopup() {
@@ -29,7 +29,7 @@ export default function QuotePopup() {
     name: '',
     mobile: ''
   });
-  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('919540005981');
   
   const [selectedCountry, setSelectedCountry] = useState(countryCodes.find(c => c.code === 'IN'));
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);

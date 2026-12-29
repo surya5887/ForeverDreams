@@ -89,7 +89,7 @@
 .desktopNav {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.45rem;
 }
 
 .navLink {

@@ -1,74 +1,87 @@
 import Link from 'next/link';
-import { FiChevronRight, FiArrowRight } from 'react-icons/fi';
-import styles from './page.module.css';
+import SeoLandingTemplate from '@/components/SeoLandingTemplate';
+import {
+  ALL_SERVICE_SLUGS,
+  SERVICES_DATA,
+  getServiceMetadata,
+} from '@/lib/seoData';
+import styles from '@/components/LandingPages.module.css';
 
-const servicesData = {
-  residential: {
-    title: 'Residential Interior',
-    desc: 'Transform your home into a personalized sanctuary with our residential interior design services. From living rooms and bedrooms to complete home makeovers, our expert designers blend comfort, style, and functionality to create spaces you will love to live in.',
-  },
-  commercial: {
-    title: 'Commercial Interior',
-    desc: 'Elevate your business environment with our commercial interior design solutions. We create functional, inspiring, and productive spaces for corporate offices, retail stores, restaurants, and hospitality venues that reflect your brand identity and impress your clients.',
-  },
-  kitchen: {
-    title: 'Modular Kitchen',
-    desc: 'Discover the perfect blend of aesthetics and utility with our modular kitchen designs. We offer smart, space-saving, and highly functional kitchens tailored to your cooking style and storage needs, using premium materials for lasting durability.',
-  },
-  furniture: {
-    title: 'Furniture & Decor',
-    desc: 'Complete your space with our curated selection of furniture and decor. Whether you need custom-built pieces or handpicked accessories, we help you choose elements that harmonize with your interior theme and add a unique touch of elegance.',
-  },
-  turnkey: {
-    title: 'Turnkey Projects',
-    desc: 'Experience a hassle-free design journey with our end-to-end turnkey solutions. From conceptualization and layout planning to execution and final handover, our dedicated team manages every aspect of your project, ensuring timely delivery and impeccable quality.',
-  },
-  '3d-design': {
-    title: '3D Design & Visual',
-    desc: 'Visualize your dream space before it is built with our realistic 3D design and rendering services. We provide detailed 3D walkthroughs and high-quality renders, allowing you to make informed decisions about colors, textures, and spatial arrangements.',
-  }
-};
+export async function generateStaticParams() {
+  return ALL_SERVICE_SLUGS.map((slug) => ({ slug }));
+}
 
-export default function ServicePage({ params }) {
-  const { slug } = params;
-  const service = servicesData[slug];
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  return getServiceMetadata(slug);
+}
+
+export default async function ServicePage({ params }) {
+  const { slug } = await params;
+  const service = SERVICES_DATA[slug];
 
   if (!service) {
     return (
-      <div className={styles.page} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center' }}>
-          <h2>Service not found</h2>
-          <Link href="/about-us#contact-form" style={{ color: 'var(--accent-color)' }}>Contact Us</Link>
+      <div className={styles.page} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh', textAlign: 'center' }}>
+        <div>
+          <h1 style={{ marginBottom: '1rem' }}>Service Not Found</h1>
+          <Link href="/" style={{ color: '#b98e46', fontWeight: 700 }}>
+            Back to Glossix Design Home
+          </Link>
         </div>
       </div>
     );
   }
 
+  const otherServices = ALL_SERVICE_SLUGS.filter((s) => s !== slug).map((s) => ({
+    label: SERVICES_DATA[s].title,
+    href: `/services/${s}`,
+  }));
+
+  const templateConfig = {
+    urlPath: `/services/${service.slug}`,
+    type: 'service',
+    badge: service.eyebrow,
+    h1: service.title,
+    subtitle: service.lead,
+    metaTitle: service.metaTitle,
+    metaDescription: service.metaDescription,
+    heroImage: service.heroImage,
+    highlights: [
+      { label: 'Service Scope', value: service.title },
+      { label: 'Indicative Rate', value: service.priceHint },
+      { label: 'Handover Speed', value: service.timeline },
+      { label: 'Coverage Area', value: 'Noida, Greater Noida & Delhi NCR' },
+    ],
+    storyHeading: `Complete ${service.title} Solutions by Glossix Design`,
+    storyParagraphs: service.paragraphs,
+    localAreasTitle: 'Key Deliverables Included',
+    localAreas: service.deliverables,
+    tableTitle: service.specsTableTitle,
+    tableHeaders: ['Tier / Package', 'Materials & Hardware', 'Best Suited For', 'Estimated Budget'],
+    tableRows: service.specsRows.map((row) => ({
+      col1: row.name,
+      col2: row.material,
+      col3: row.idealFor,
+      col4: row.estimate,
+    })),
+    featuredImages: service.photos,
+    faqs: service.faqs,
+    relatedLinks: [
+      ...otherServices.slice(0, 2),
+      { label: '2BHK / 3BHK Cost Guide (Noida)', href: '/interior-design-cost-in-noida' },
+      { label: 'Modular Kitchen Price Per Sq Ft', href: '/modular-kitchen-price-noida' },
+    ],
+  };
+
   return (
-    <div className={styles.page}>
-      <section className={styles.heroBanner}>
-        <div className={styles.heroOverlay}></div>
-        <div className={styles.heroContent}>
-          <h1 className={styles.heroTitle}>{service.title}</h1>
-          <nav className={styles.breadcrumb}>
-            <Link href="/">Home</Link>
-            <FiChevronRight />
-            <span>Services</span>
-            <FiChevronRight />
-            <span>{service.title}</span>
-          </nav>
-        </div>
-      </section>
-      
-      <section className={styles.contentSection}>
-        <div className={styles.contentWrapper}>
-          <h2 style={{ marginBottom: '20px', color: 'var(--text-primary)' }}>Expert {service.title} Services</h2>
-          <p className={styles.serviceDesc}>{service.desc}</p>
-          <Link href="/about-us#contact-form" className={styles.ctaBtn}>
-            BOOK A CONSULTATION <FiArrowRight />
-          </Link>
-        </div>
-      </section>
-    </div>
+    <SeoLandingTemplate
+      config={templateConfig}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Services', href: '/#services' },
+        { label: service.title },
+      ]}
+    />
   );
 }
