@@ -34,3 +34,23 @@ export function getOptimizedImageUrl(url, width = 800) {
   const cleanRest = rest.replace(/^([^/]*,[^/]*\/)+(?=(?:v\d+\/|forever_dreams\/))/i, "");
   return `${baseAndPrefix}/image/upload/f_auto,q_auto:good,w_${width},c_limit/${cleanRest}`;
 }
+
+/**
+ * Optimizes unedited phone videos uploaded directly via Admin Panel without burning extra
+ * Cloudinary transform credits on already compressed Glossix showcase reels.
+ */
+export function getOptimizedVideoUrl(url, { isEditedShowcase = false, rawPhoneUpload = false } = {}) {
+  if (!url || !isCloudinaryUrl(url) || !url.includes("/video/upload/")) {
+    return url || "";
+  }
+  if (isEditedShowcase && !rawPhoneUpload) {
+    return url;
+  }
+  if (!rawPhoneUpload) {
+    return url;
+  }
+  const [baseAndPrefix, rest] = url.split("/video/upload/");
+  if (!rest) return url;
+  const cleanRest = rest.replace(/^([^/]*,[^/]*\/)+(?=(?:v\d+\/|forever_dreams\/))/i, "");
+  return `${baseAndPrefix}/video/upload/f_mp4,vc_h264,w_720,c_limit,q_auto:good/${cleanRest}`;
+}

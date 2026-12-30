@@ -17,12 +17,14 @@ import {
   deleteCloudinaryAsset,
   getCloudinaryUploadSignature,
 } from "../../../lib/cloudinary";
-import { getCloudinaryVideoPosterUrl, getOptimizedImageUrl } from "../../../lib/mediaOptimize";
+import { getCloudinaryVideoPosterUrl, getOptimizedImageUrl, getOptimizedVideoUrl } from "../../../lib/mediaOptimize";
 import defaultGlossixMedia from "../../recent-projects/glossix_media.json";
 import {
   FiArrowDown,
   FiArrowUp,
+  FiCopy,
   FiEdit2,
+  FiExternalLink,
   FiFilm,
   FiImage,
   FiRefreshCw,
@@ -35,6 +37,26 @@ import {
 import styles from "../admin.module.css";
 
 const COLLECTION_NAME = "glossixGallery";
+
+const GALLERY_CATEGORIES = [
+  "Luxury Villa Tour",
+  "Modular Kitchen",
+  "Living Room & Ceiling",
+  "Bedroom & Wardrobe",
+  "Commercial & Office",
+  "Mandir & Foyer",
+  "Bathroom",
+];
+
+const GALLERY_LOCATIONS = [
+  "Noida",
+  "Greater Noida",
+  "Noida Extension",
+  "Delhi NCR",
+  "Gurugram",
+  "Ghaziabad",
+  "UP West",
+];
 
 function extractCloudinaryPublicId(url) {
   if (!url || typeof url !== "string") return null;
@@ -93,6 +115,9 @@ export default function AdminGlossixGalleryPage() {
   // Add / Edit Form state
   const [editingItem, setEditingItem] = useState(null);
   const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Luxury Villa Tour");
+  const [location, setLocation] = useState("Noida");
+  const [seoDescription, setSeoDescription] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState("auto");
   const [hasAudio, setHasAudio] = useState(false);
@@ -100,6 +125,7 @@ export default function AdminGlossixGalleryPage() {
   const [displayOrder, setDisplayOrder] = useState(0);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [fileInputKey, setFileInputKey] = useState(0);
+  const [copiedId, setCopiedId] = useState("");
 
   const markInitialized = async () => {
     await setDoc(
@@ -158,6 +184,9 @@ export default function AdminGlossixGalleryPage() {
   const resetForm = () => {
     setEditingItem(null);
     setTitle("");
+    setCategory("Luxury Villa Tour");
+    setLocation("Noida");
+    setSeoDescription("");
     setMediaUrl("");
     setMediaType("auto");
     setHasAudio(false);
@@ -171,6 +200,9 @@ export default function AdminGlossixGalleryPage() {
   const handleEditClick = (item) => {
     setEditingItem(item);
     setTitle(item.title || "");
+    setCategory(item.category || "Luxury Villa Tour");
+    setLocation(item.location || "Noida");
+    setSeoDescription(item.seoDescription || "");
     setMediaUrl(item.url || "");
     setMediaType(item.type || "image");
     setHasAudio(Boolean(item.hasAudio));
@@ -215,6 +247,7 @@ export default function AdminGlossixGalleryPage() {
         let finalPublicId =
           editingItem.publicId || extractCloudinaryPublicId(finalUrl) || null;
         let finalFilename = editingItem.filename || "";
+        let isRawPhone = Boolean(editingItem.rawPhoneUpload);
 
         if (selectedFiles.length > 0) {
           const replacement = selectedFiles[0];
@@ -224,13 +257,23 @@ export default function AdminGlossixGalleryPage() {
           finalType = mediaType === "auto" ? uploaded.type : mediaType;
           finalPublicId = uploaded.publicId;
           finalFilename = uploaded.filename;
+          isRawPhone = finalType === "video";
         }
 
+        const resolvedTitle = title.trim();
+        const fallbackSeoDesc = resolvedTitle
+          ? `${resolvedTitle} — ${category} project walkthrough by Glossix Design in ${location}.`
+          : "";
+
         await updateDoc(doc(db, COLLECTION_NAME, editingItem.id), {
-          title: title.trim(),
+          title: resolvedTitle,
+          category,
+          location,
+          seoDescription: seoDescription.trim() || fallbackSeoDesc,
           url: finalUrl,
           type: finalType,
           hasAudio: finalType === "video" ? Boolean(hasAudio) : false,
+          rawPhoneUpload: finalType === "video" ? isRawPhone : false,
           order: Number(displayOrder) || 0,
           publicId: finalPublicId,
           filename: finalFilename,
@@ -264,14 +307,23 @@ export default function AdminGlossixGalleryPage() {
                 : title.trim()
                 ? `${title.trim()} (${idx + 1})`
                 : "";
+            const resolvedDesc =
+              seoDescription.trim() ||
+              (resolvedTitle
+                ? `${resolvedTitle} — ${category} project executed by Glossix Design in ${location}.`
+                : `${category} interior work in ${location} by Glossix Design.`);
 
             await addDoc(collection(db, COLLECTION_NAME), {
               url: uploaded.url,
               type: resolvedType,
               title: resolvedTitle,
+              category,
+              location,
+              seoDescription: resolvedDesc,
               filename: uploaded.filename,
               publicId: uploaded.publicId,
               hasAudio: resolvedType === "video" ? Boolean(hasAudio) : false,
+              rawPhoneUpload: resolvedType === "video",
               order: nextOrder,
               createdAt: serverTimestamp(),
             });
@@ -279,18 +331,29 @@ export default function AdminGlossixGalleryPage() {
           }
           setFeedback({
             type: "success",
-            text: `Added ${selectedFiles.length} item${selectedFiles.length > 1 ? "s" : ""} to Glossix Gallery.`,
+            text: `Added ${selectedFiles.length} item${selectedFiles.length > 1 ? "s" : ""} to Glossix Gallery (Video Sitemap & Watch URLs auto-updated).`,
           });
         } else {
           const cleanUrl = mediaUrl.trim();
           const resolvedType = mediaType === "auto" ? inferTypeFromUrl(cleanUrl) : mediaType;
+          const resolvedTitle = title.trim();
+          const resolvedDesc =
+            seoDescription.trim() ||
+            (resolvedTitle
+              ? `${resolvedTitle} — ${category} project executed by Glossix Design in ${location}.`
+              : `${category} interior work in ${location} by Glossix Design.`);
+
           await addDoc(collection(db, COLLECTION_NAME), {
             url: cleanUrl,
             type: resolvedType,
-            title: title.trim(),
+            title: resolvedTitle,
+            category,
+            location,
+            seoDescription: resolvedDesc,
             filename: cleanUrl.split("/").pop()?.split("?")[0] || "media",
             publicId: extractCloudinaryPublicId(cleanUrl),
             hasAudio: resolvedType === "video" ? Boolean(hasAudio) : false,
+            rawPhoneUpload: false,
             order: nextOrder,
             createdAt: serverTimestamp(),
           });
@@ -507,6 +570,21 @@ export default function AdminGlossixGalleryPage() {
         </div>
       )}
 
+      <div
+        style={{
+          marginBottom: "1.25rem",
+          padding: "0.9rem 1.15rem",
+          borderRadius: "10px",
+          background: "#fffbeb",
+          border: "1px solid #fcd34d",
+          color: "#78350f",
+          fontSize: "0.86rem",
+          lineHeight: 1.55,
+        }}
+      >
+        <strong>Upload &amp; SEO Tip:</strong> Always fill crisp <strong>Title</strong>, <strong>Category</strong>, and <strong>City</strong> below — every video uploaded here automatically gets its own Google-indexable watch page (<code>/project-video/...</code>) and joins <code>/video-sitemap.xml</code>. For raw 4K camera files larger than 20 MB, compress to 720p first to save Cloudinary storage.
+      </div>
+
       <div className={styles.twoColGrid}>
         {/* Left: Add / Edit Form */}
         <div className={styles.card}>
@@ -522,13 +600,49 @@ export default function AdminGlossixGalleryPage() {
           <form onSubmit={handleSubmit}>
             <div className={styles.formGroup}>
               <label style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem", color: "#334155" }}>
-                Title / Caption (Optional)
+                SEO Title / Caption *
               </label>
               <input
                 type="text"
-                placeholder="e.g., Glossix Architectural Showcase Reel"
+                placeholder="e.g., Modular Kitchen Walkthrough in Noida Sector 75"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div className={styles.formGroup}>
+                <label style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem", color: "#334155" }}>
+                  Room / Category
+                </label>
+                <select value={category} onChange={(e) => setCategory(e.target.value)} style={inputStyle}>
+                  {GALLERY_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div className={styles.formGroup}>
+                <label style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem", color: "#334155" }}>
+                  Project City / Area
+                </label>
+                <select value={location} onChange={(e) => setLocation(e.target.value)} style={inputStyle}>
+                  {GALLERY_LOCATIONS.map((loc) => (
+                    <option key={loc} value={loc}>{loc}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.formGroup}>
+              <label style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem", color: "#334155" }}>
+                Google Search Description (Optional)
+              </label>
+              <textarea
+                rows={2}
+                placeholder="Briefly describe materials, society/sector & design highlights for Google Video Search..."
+                value={seoDescription}
+                onChange={(e) => setSeoDescription(e.target.value)}
                 style={inputStyle}
               />
             </div>
@@ -744,7 +858,10 @@ export default function AdminGlossixGalleryPage() {
                     <div style={{ position: "relative", height: "190px", background: "#0d1825" }}>
                       {isVideo ? (
                         <video
-                          src={item.url}
+                          src={getOptimizedVideoUrl(item.url, {
+                            isEditedShowcase: Boolean(item.isEditedShowcase),
+                            rawPhoneUpload: Boolean(item.rawPhoneUpload),
+                          })}
                           poster={getCloudinaryVideoPosterUrl(item.url, 480) || undefined}
                           controls
                           muted={!item.hasAudio}
@@ -797,6 +914,12 @@ export default function AdminGlossixGalleryPage() {
                       >
                         {displayName}
                       </div>
+
+                      {(item.category || item.location) && (
+                        <div style={{ fontSize: "0.73rem", color: "#64748b", fontWeight: 500 }}>
+                          {[item.location, item.category].filter(Boolean).join(" • ")}
+                        </div>
+                      )}
 
                       <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
                         <button
@@ -876,7 +999,7 @@ export default function AdminGlossixGalleryPage() {
                         )}
                       </div>
 
-                      <div style={{ display: "flex", gap: "0.5rem", marginTop: "auto", paddingTop: "0.25rem" }}>
+                      <div style={{ display: "flex", gap: "0.45rem", marginTop: "auto", paddingTop: "0.25rem", flexWrap: "wrap" }}>
                         <button
                           type="button"
                           onClick={() => handleEditClick(item)}
@@ -898,6 +1021,54 @@ export default function AdminGlossixGalleryPage() {
                         >
                           <FiEdit2 size={13} /> Edit
                         </button>
+                        {isVideo && item.id && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const shareUrl = `https://www.glossixdesign.in/project-video/${item.id}`;
+                                navigator.clipboard?.writeText(shareUrl);
+                                setCopiedId(item.id);
+                                setTimeout(() => setCopiedId(""), 1800);
+                              }}
+                              title="Copy Shareable SEO Watch URL"
+                              style={{
+                                padding: "0.45rem 0.55rem",
+                                borderRadius: "6px",
+                                border: "1px solid #b98e46",
+                                background: copiedId === item.id ? "#fef3c7" : "#fffbeb",
+                                color: "#92400e",
+                                fontWeight: 600,
+                                fontSize: "0.75rem",
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.25rem",
+                              }}
+                            >
+                              <FiCopy size={12} /> {copiedId === item.id ? "Copied" : "Link"}
+                            </button>
+                            <a
+                              href={`/project-video/${item.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="Open Video Watch Page"
+                              style={{
+                                padding: "0.45rem 0.55rem",
+                                borderRadius: "6px",
+                                border: "1px solid #cbd5e1",
+                                background: "#fff",
+                                color: "#0d1825",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                textDecoration: "none",
+                              }}
+                            >
+                              <FiExternalLink size={13} />
+                            </a>
+                          </>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleDelete(item)}
